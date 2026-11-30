@@ -1,0 +1,7 @@
+import {
+  "xcc-ordinary/moonrv",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "-all+native+wasm"

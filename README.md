@@ -8,10 +8,12 @@ growing RISC-V *code-generation* ecosystem.
 > The simulator executes the full official **riscv-tests** user-mode matrix:
 > `rv32ui-p` 42, `rv32um-p` 8, `rv32uc-p` 1, `rv32ua-p` 10, `rv64ui-p` 54,
 > `rv64um-p` 13, `rv64ua-p` 19, `rv64uc-p` 1, plus real gcc-compiled C programs
-> (`hello`, `fib`, `sieve`). **19 tests green** on `wasm` and `wasm-gc`, including
-> a **60-case differential corpus checked against `qemu-riscv32`**. See
+> (`hello`, `fib`, `sieve`). **22 tests green** on `wasm` and `wasm-gc`, including
+> a **120-case differential corpus checked against `qemu-riscv32` / `qemu-riscv64`**
+> (RV32 register, RV32 memory+branch, RV64 register). See
 > [`docs/riscv-tests-results.txt`](docs/riscv-tests-results.txt).
 > CLI: `suite | run | bench | trace | disasm | list | demo`.
+> Usable as a **library** (`@moonrv.run / run_hex / trace / disasm`) — see below.
 
 ## Why this project
 
@@ -55,6 +57,8 @@ S-mode / Sv32 / Sv39 MMU / page tables / virtio / booting xv6 or Linux
 | `exec`     | RV32 hart step / run loop, Linux syscalls, LR/SC reservation, tohost pass/fail |
 | `exec64`   | RV64 hart (Int64) sharing the `isa` decoder; RV64M high-multiply / long-division |
 | `suite`    | embedded riscv-tests ELFs (hex) + C demos, runner, trace/disasm, QEMU differential corpus |
+| `moonrv` (root) | lightweight public library API (`api.mbt`): `run / run_hex / trace / disasm / hex_bytes`, no test data |
+| `examples` | self-contained downstream demo running a tiny ELF through the public API |
 | `cmd/moonrv` | CLI: `suite` / `run` / `bench` / `trace` / `disasm` / `list` / `demo` |
 | `scripts`  | `gen_diff.py` — seeded random-program generator checked against QEMU |
 
@@ -62,19 +66,51 @@ S-mode / Sv32 / Sv39 MMU / page tables / virtio / booting xv6 or Linux
 
 ```bash
 moon update
-moon test --target wasm        # 19 tests: 148/148 compliance + C demos + 60-case QEMU diff
+moon test --target wasm        # 22 tests: 148/148 compliance + C demos + 120-case QEMU diff
 moon test --target wasm-gc
 moon run cmd/moonrv --target wasm -- suite          # riscv-tests: 148/148 passed
 moon run cmd/moonrv --target wasm -- run fib        # fib20=6765 / pid=1 / OK
 moon run cmd/moonrv --target wasm -- bench          # sieve RV32 vs RV64 instruction counts
 moon run cmd/moonrv --target wasm -- trace hello 12 # single-step trace (ABI reg names)
 moon run cmd/moonrv --target wasm -- disasm rv32ui-p-add 20
+moon run examples --target wasm                   # library API demo: exit=42 + trace
 ```
 
 The official suite ELFs are vendored under [`testdata/`](testdata) (built from
 riscv-tests source, BSD) and embedded into the `suite` package so the whole
 compliance run is reproducible with `moon test` on any backend — no filesystem
 or external oracle required.
+
+## Library API (mooncakes)
+
+`moonrv` is also a reusable library, not just a CLI. Add it to your module:
+
+```bash
+moon add xcc-ordinary/moonrv
+```
+
+```moonbit
+import { "xcc-ordinary/moonrv" }
+
+fn main {
+  let bytes : Array[Int] = /* a RISC-V ELF file */
+  match @moonrv.run(bytes) {
+    Some(r) => println("exit=\{r.exit_code} steps=\{r.steps} stdout=\{r.stdout}")
+    None => println("not a loadable RISC-V ELF")
+  }
+}
+```
+
+Public surface (root package `api.mbt`, carries no embedded test images):
+
+- `run(data : Array[Int]) -> Result?` — load + execute, auto-dispatch RV32/RV64
+- `run_hex(hex : String) -> Result?` — decode a hex ELF and run it
+- `trace(data, max_steps) -> Array[String]` — single-step RV32 trace
+- `disasm(data, count) -> Array[String]` — disassemble from the entry point
+- `hex_bytes(s) -> Array[Int]` — hex decoder
+- `Result { pass, fail_code, bad_word, steps, exit_code, stdout }`
+
+A complete, self-contained example lives in [`examples/`](examples).
 
 ## Verification plan
 
@@ -83,11 +119,13 @@ or external oracle required.
    `rv64ui` 54, `rv64um` 13, `rv64ua` 19, `rv64uc` 1
    ([`docs/riscv-tests-results.txt`](docs/riscv-tests-results.txt)). The `-v-`
    (virtual-memory) variants are out of scope (they exercise the MMU).
-2. **Differential testing** vs `qemu-riscv32`. **Done:** `scripts/gen_diff.py`
-   generates seeded random RV32IM user-mode programs, runs them on QEMU to obtain
-   reference exit codes, and emits a frozen corpus (`suite/diff_wbtest.mbt`)
-   replayed by `moon test`. A dedicated CI job regenerates the corpus against
-   QEMU on every run, so a semantic divergence fails the build.
+2. **Differential testing** vs `qemu-riscv32` / `qemu-riscv64`. **Done:**
+   `scripts/gen_diff.py` generates three seeded families — RV32IM register,
+   RV32 memory+branch (sp-relative scratch), and RV64IM(+W) register programs —
+   runs them on QEMU for reference exit codes, and emits a frozen 120-case corpus
+   (`suite/diff_wbtest.mbt`) replayed by `moon test`. A dedicated CI job
+   regenerates the corpus against QEMU on every run, so a semantic divergence
+   fails the build.
 3. **Real C programs**: freestanding gcc-compiled kernels (`fib.c`, `sieve.c`,
    `-O2`, no libc) run end-to-end, exercising the wider syscall subset and stack.
 4. **Benchmarks**: `moonrv bench` reports executed-instruction counts for the

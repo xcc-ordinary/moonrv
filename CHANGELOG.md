@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.0.6 — public library API, wider differential fuzzing, cycle CSRs
+
+- **Library API**: new root package `api.mbt` exposing `run / run_hex / trace /
+  disasm / hex_bytes` and a `Result` struct, with no embedded test images — ready
+  for `moon add xcc-ordinary/moonrv`. Self-contained `examples/` demo (exit(42)
+  ELF + trace + disasm) and API regression tests.
+- **Differential fuzzing widened to 120 cases**: RV32IM register, RV32
+  memory+branch (sp-relative scratch), and RV64IM(+W) register families, each
+  checked against `qemu-riscv32` / `qemu-riscv64`.
+- **mcycle / minstret** (0xB00 / 0xB02) read-only counters reflect retired
+  instructions in both RV32 and RV64 harts; writes ignored; regression test.
+- **Acceptance: official matrix 148/148**, 22 tests green on wasm + wasm-gc.
+
 ## 0.0.5 — RV32IMAC + RV64IMAC, real C programs, bench
 
 - **A extension** (RV32A + RV64A): `Instr::Atomic` decode; LR/SC reservation
