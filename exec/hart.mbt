@@ -525,8 +525,14 @@ pub fn Hart::step(self : Hart) -> StepResult {
 pub fn Hart::run(self : Hart, max_steps : Int) -> Bool {
   while !self.halted && self.steps < max_steps {
     match self.step() {
-      StepResult::Ok => self.steps = self.steps + 1
-      StepResult::Halted => self.steps = self.steps + 1
+      StepResult::Ok => {
+        self.steps = self.steps + 1
+        self.csrs.tick()
+      }
+      StepResult::Halted => {
+        self.steps = self.steps + 1
+        self.csrs.tick()
+      }
       StepResult::Unsupported(w) => {
         self.bad_word = w
         self.pass = false

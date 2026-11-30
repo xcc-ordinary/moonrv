@@ -517,6 +517,10 @@ pub fn Hart64::step(self : Hart64) -> StepResult64 {
     @isa.Instr::Csr(f3, rd, csr, rs1) => {
       let old = if csr == 0xF14 {
         0L
+      } else if csr == 0xB00 || csr == 0xB02 {
+        self.steps.to_int64() // mcycle / minstret
+      } else if csr == 0xB80 || csr == 0xB82 {
+        0L
       } else {
         self.csrs[csr]
       }
@@ -555,7 +559,8 @@ pub fn Hart64::step(self : Hart64) -> StepResult64 {
           }
         _ => do_write = false
       }
-      if do_write && csr != 0xF14 {
+      if do_write && csr != 0xF14 && csr != 0xB00 && csr != 0xB02 &&
+        csr != 0xB80 && csr != 0xB82 {
         self.csrs[csr] = w
       }
       self.set(rd, old)

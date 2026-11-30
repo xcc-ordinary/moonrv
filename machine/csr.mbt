@@ -9,18 +9,26 @@
 // emulator (see docs/scope.md).
 pub struct CsrFile {
   vals : Array[Int]
+  mut instret : Int
 }
 
 ///|
 pub fn CsrFile::new() -> CsrFile {
-  { vals: Array::make(4096, 0) }
+  { vals: Array::make(4096, 0), instret: 0 }
+}
+
+///|
+// Advance the retired-instruction counter (mcycle / minstret).
+pub fn CsrFile::tick(self : CsrFile) -> Unit {
+  self.instret = self.instret + 1
 }
 
 ///|
 pub fn CsrFile::get(self : CsrFile, addr : Int) -> Int {
   match addr {
     0xF14 => 0 // mhartid: single hart, id 0
-    0x342 => self.vals[addr] // mcause
+    0xB00 | 0xB02 => self.instret // mcycle / minstret low word
+    0xB80 | 0xB82 => 0 // mcycleh / minstreth (programs are short)
     _ => self.vals[addr]
   }
 }
@@ -29,6 +37,7 @@ pub fn CsrFile::get(self : CsrFile, addr : Int) -> Int {
 pub fn CsrFile::set(self : CsrFile, addr : Int, value : Int) -> Unit {
   match addr {
     0xF14 => () // mhartid is read-only
+    0xB00 | 0xB02 | 0xB80 | 0xB82 => () // counters are read-only
     _ => self.vals[addr] = value
   }
 }
