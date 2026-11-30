@@ -44,6 +44,7 @@ fn main {
           bench_image("sieve-rv32")
           bench_image("sieve-rv64")
         }
+      "coverage" => coverage_report()
       _ => print_usage()
     }
   } else {
@@ -59,6 +60,7 @@ fn print_usage() -> Unit {
   println("  moonrv suite          Run the official riscv-tests suite (148 tests)")
   println("  moonrv run <name>     Run one embedded ELF (e.g. hello, fib)")
   println("  moonrv bench [name]   Instruction-count benchmark (default: sieve)")
+  println("  moonrv coverage       Dynamic instruction-family coverage report")
   println("  moonrv trace <name> [max]   Single-step trace an RV32 image")
   println("  moonrv disasm <name> [n]    Disassemble an RV32 image")
   println("  moonrv list           List embedded ELF images")
@@ -198,4 +200,29 @@ fn demo() -> Unit {
   println(
     "demo finished: x1=\{hart.regs.get(1)} x2=\{hart.regs.get(2)} (expected x1=5 x2=10)",
   )
+}
+
+///|
+fn coverage_report() -> Unit {
+  let n = @isa.family_count()
+  let total = Array::make(n, 0)
+  let mut images = 0
+  for entry in @suite.registry() {
+    let (_, data) = entry
+    let c = @suite.coverage_data(data)
+    for i = 0; i < n; i = i + 1 {
+      total[i] = total[i] + c[i]
+    }
+    images = images + 1
+  }
+  let mut grand = 0
+  println("dynamic instruction-family coverage over \{images} embedded images:")
+  for i = 0; i < n; i = i + 1 {
+    if total[i] > 0 {
+      println("  \{@isa.family_name(i)}: \{total[i]}")
+      grand = grand + total[i]
+    }
+  }
+  println("----")
+  println("total executed instructions: \{grand}")
 }

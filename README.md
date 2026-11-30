@@ -12,7 +12,7 @@ growing RISC-V *code-generation* ecosystem.
 > a **120-case differential corpus checked against `qemu-riscv32` / `qemu-riscv64`**
 > (RV32 register, RV32 memory+branch, RV64 register). See
 > [`docs/riscv-tests-results.txt`](docs/riscv-tests-results.txt).
-> CLI: `suite | run | bench | trace | disasm | list | demo`.
+> CLI: `suite | run | bench | coverage | trace | disasm | list | demo`.
 > Usable as a **library** (`@moonrv.run / run_hex / trace / disasm`) — see below.
 
 ## Why this project
@@ -41,7 +41,7 @@ External baselines (used as differential oracles, **no code copied**):
 - ELF32/ELF64 loading, PT_LOAD mapping, `tohost` lookup, stack setup
 - Linux syscall emulation subset: exit / exit_group / write / writev / read /
   brk / mmap / munmap / getpid / gettimeofday
-- CLI: `suite | run | bench | trace | disasm | list | demo`
+- CLI: `suite | run | bench | coverage | trace | disasm | list | demo`
 
 **Out of scope (explicit future work, see [`docs/scope.md`](docs/scope.md)):**
 S-mode / Sv32 / Sv39 MMU / page tables / virtio / booting xv6 or Linux
@@ -64,7 +64,7 @@ long division, the wasm function-size lesson, verification methodology).
 | `suite`    | embedded riscv-tests ELFs (hex) + C demos, runner, trace/disasm, QEMU differential corpus |
 | `moonrv` (root) | lightweight public library API (`api.mbt`): `run / run_hex / trace / disasm / hex_bytes`, no test data |
 | `examples` | self-contained downstream demo running a tiny ELF through the public API |
-| `cmd/moonrv` | CLI: `suite` / `run` / `bench` / `trace` / `disasm` / `list` / `demo` |
+| `cmd/moonrv` | CLI: `suite` / `run` / `bench` / `coverage` / `trace` / `disasm` / `list` / `demo` |
 | `scripts`  | `gen_diff.py` — seeded random-program generator checked against QEMU |
 
 ## Quickstart
@@ -76,6 +76,7 @@ moon test --target wasm-gc
 moon run cmd/moonrv --target wasm -- suite          # riscv-tests: 148/148 passed
 moon run cmd/moonrv --target wasm -- run fib        # fib20=6765 / pid=1 / OK
 moon run cmd/moonrv --target wasm -- bench          # sieve RV32 vs RV64 instruction counts
+moon run cmd/moonrv --target wasm -- coverage       # dynamic instruction-family coverage
 moon run cmd/moonrv --target wasm -- trace hello 12 # single-step trace (ABI reg names)
 moon run cmd/moonrv --target wasm -- disasm rv32ui-p-add 20
 moon run examples --target wasm                   # library API demo: exit=42 + trace

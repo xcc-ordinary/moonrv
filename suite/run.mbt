@@ -139,3 +139,61 @@ pub fn disasm_data(data : Array[Int], count : Int) -> Array[String] {
   }
   lines
 }
+
+///|
+// Dynamic instruction-family coverage: step an image to completion and tally
+// how many times each ISA family is executed (index = @isa.family_id).
+// Dispatches RV32 / RV64; compressed halfwords are expanded before classifying.
+pub fn coverage_data(data : Array[Int]) -> Array[Int] {
+  let counts = Array::make(@isa.family_count(), 0)
+  if data.length() > 4 && data[4] == 2 {
+    match @elf.load64(data) {
+      Some(e) => {
+        let h = @exec64.Hart64::new_at(e.mem, e.entry, e.tohost)
+        let mut n = 0
+        while !h.halted && n < 2000000 {
+          let raw = e.mem.read_u32(h.pc.to_int())
+          let instr = if (raw & 3) == 3 {
+            @isa.decode(raw)
+          } else {
+            @isa.decode_compressed64(raw & 0xFFFF)
+          }
+          let fid = @isa.family_id(instr)
+          counts[fid] = counts[fid] + 1
+          match h.step() {
+            @exec64.StepResult64::Ok => ()
+            @exec64.StepResult64::Halted => ()
+            @exec64.StepResult64::Unsupported(_) => break
+          }
+          n = n + 1
+        }
+      }
+      None => ()
+    }
+  } else {
+    match @elf.load(data) {
+      Some(e) => {
+        let h = @exec.Hart::new_at(e.mem, e.entry, e.tohost)
+        let mut n = 0
+        while !h.halted && n < 2000000 {
+          let raw = e.mem.read_u32(h.pc)
+          let instr = if (raw & 3) == 3 {
+            @isa.decode(raw)
+          } else {
+            @isa.decode_compressed(raw & 0xFFFF)
+          }
+          let fid = @isa.family_id(instr)
+          counts[fid] = counts[fid] + 1
+          match h.step() {
+            @exec.StepResult::Ok => ()
+            @exec.StepResult::Halted => ()
+            @exec.StepResult::Unsupported(_) => break
+          }
+          n = n + 1
+        }
+      }
+      None => ()
+    }
+  }
+  counts
+}
