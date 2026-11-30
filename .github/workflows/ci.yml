@@ -37,14 +37,24 @@ jobs:
       - name: Test (wasm-gc, pure logic)
         run: moon test --target wasm-gc
 
+      - name: Test (js, pure logic)
+        run: moon test --target js
+
+      - name: Test (native)
+        run: moon test --target native
+
+      - name: Example (public library API)
+        run: moon run examples --target wasm
+
       - name: Demo (walking skeleton)
         run: moon run cmd/moonrv --target wasm -- demo
 
   # Differential verification: regenerate the random-program corpus against
-  # qemu-riscv32 (the reference oracle) on every run, then replay it in moonrv.
-  # A mismatch means moonrv disagrees with QEMU on RV32IM semantics.
+  # qemu-riscv32 / qemu-riscv64 (the reference oracles) on every run, then replay
+  # it in moonrv. Covers RV32 register, RV32 memory+branch, and RV64 register
+  # families; a mismatch means moonrv disagrees with QEMU on semantics.
   differential:
-    name: Differential vs qemu-riscv32
+    name: Differential vs QEMU (RV32 + RV64)
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository

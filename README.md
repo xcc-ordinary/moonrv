@@ -48,6 +48,10 @@ S-mode / Sv32 / Sv39 MMU / page tables / virtio / booting xv6 or Linux
 
 ## Architecture
 
+See [`docs/architecture.md`](docs/architecture.md) for design rationale and a
+teaching walkthrough (package layering, RV32/RV64 isolation, limb multiply,
+long division, the wasm function-size lesson, verification methodology).
+
 | Package    | Responsibility                                            |
 | ---------- | --------------------------------------------------------- |
 | `isa`      | decoder (RV32I + Zicsr + RV64 `*W` + A atomics), RV32/RV64 RVC expanders, disassembler |
