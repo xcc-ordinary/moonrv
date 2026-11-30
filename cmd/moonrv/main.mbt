@@ -115,7 +115,7 @@ fn run_suite() -> Unit {
   for entry in @suite.registry() {
     let (name, data) = entry
     if name == "hello" || name == "fib" || name == "sieve-rv32" ||
-      name == "sieve-rv64" {
+      name == "sieve-rv64" || name == "matmul-rv32" || name == "matmul-rv64" {
       continue
     }
     total = total + 1

@@ -8,7 +8,7 @@ growing RISC-V *code-generation* ecosystem.
 > The simulator executes the full official **riscv-tests** user-mode matrix:
 > `rv32ui-p` 42, `rv32um-p` 8, `rv32uc-p` 1, `rv32ua-p` 10, `rv64ui-p` 54,
 > `rv64um-p` 13, `rv64ua-p` 19, `rv64uc-p` 1, plus real gcc-compiled C programs
-> (`hello`, `fib`, `sieve`). **29 tests green** on `wasm` and `wasm-gc`, including
+> (`hello`, `fib`, `sieve`, `matmul`). **30 tests green** on `wasm` and `wasm-gc`, including
 > a **200-case differential corpus checked against `qemu-riscv32` / `qemu-riscv64`**
 > (RV32 register, RV32 memory+branch, RV32 jump/upper-imm, RV64 register,
 > RV64 memory+branch). See
@@ -72,7 +72,7 @@ long division, the wasm function-size lesson, verification methodology).
 
 ```bash
 moon update
-moon test --target wasm        # 29 tests: 148/148 compliance + C demos + 200-case QEMU diff
+moon test --target wasm        # 30 tests: 148/148 compliance + C demos + 200-case QEMU diff
 moon test --target wasm-gc
 moon run cmd/moonrv --target wasm -- suite          # riscv-tests: 148/148 passed
 moon run cmd/moonrv --target wasm -- run fib        # fib20=6765 / pid=1 / OK
@@ -135,7 +135,9 @@ A complete, self-contained example lives in [`examples/`](examples).
    regenerates the corpus against QEMU on every run, so a semantic divergence
    fails the build.
 3. **Real C programs**: freestanding gcc-compiled kernels (`fib.c`, `sieve.c`,
-   `-O2`, no libc) run end-to-end, exercising the wider syscall subset and stack.
+   `matmul.c`, `-O2`, no libc) run end-to-end, exercising the wider syscall
+   subset, stack, `.data` initializers and nested-loop multiply. The `matmul`
+   checksum is cross-checked against QEMU and an independent Python reference.
 4. **Benchmarks**: `moonrv bench` reports executed-instruction counts for the
    sieve kernel on RV32 and RV64. Dhrystone / CoreMark vs spike is future work.
 

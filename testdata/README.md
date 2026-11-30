@@ -29,6 +29,15 @@ These are **test fixtures only**, not part of the moonrv implementation.
   assembled with the same toolchain at `-Ttext=0x10000`. Prints
   `Hello, moonrv!\n`. MIT (this project).
 
+## Freestanding C demos (fib.c / sieve.c / matmul.c)
+
+- Original freestanding C (`-nostdlib -ffreestanding -O2`, inline `ecall`
+  wrappers, no libc headers), built RV32 (`rv32imac`/`ilp32`) and RV64
+  (`rv64imac`/`lp64`) with the same cross toolchain. MIT (this project).
+- `fib-rv32`: fib(20)=6765 + mmap/getpid. `sieve-rv32`/`sieve-rv64`: primes below
+  8192 = 1028 (used by `moonrv bench`). `matmul-rv32`/`matmul-rv64`: 4x4 integer
+  matrix multiply, checksum 752 (cross-checked vs QEMU and a Python reference).
+
 ## Usage
 
 The ELFs are embedded as byte arrays in the `suite` package (`suite/data.mbt`,
