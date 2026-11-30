@@ -8,9 +8,10 @@ growing RISC-V *code-generation* ecosystem.
 > The simulator executes the full official **riscv-tests** user-mode matrix:
 > `rv32ui-p` 42, `rv32um-p` 8, `rv32uc-p` 1, `rv32ua-p` 10, `rv64ui-p` 54,
 > `rv64um-p` 13, `rv64ua-p` 19, `rv64uc-p` 1, plus real gcc-compiled C programs
-> (`hello`, `fib`, `sieve`). **22 tests green** on `wasm` and `wasm-gc`, including
-> a **120-case differential corpus checked against `qemu-riscv32` / `qemu-riscv64`**
-> (RV32 register, RV32 memory+branch, RV64 register). See
+> (`hello`, `fib`, `sieve`). **29 tests green** on `wasm` and `wasm-gc`, including
+> a **200-case differential corpus checked against `qemu-riscv32` / `qemu-riscv64`**
+> (RV32 register, RV32 memory+branch, RV32 jump/upper-imm, RV64 register,
+> RV64 memory+branch). See
 > [`docs/riscv-tests-results.txt`](docs/riscv-tests-results.txt).
 > CLI: `suite | run | bench | coverage | trace | disasm | list | demo`.
 > Usable as a **library** (`@moonrv.run / run_hex / trace / disasm`) — see below.
@@ -71,7 +72,7 @@ long division, the wasm function-size lesson, verification methodology).
 
 ```bash
 moon update
-moon test --target wasm        # 22 tests: 148/148 compliance + C demos + 120-case QEMU diff
+moon test --target wasm        # 29 tests: 148/148 compliance + C demos + 200-case QEMU diff
 moon test --target wasm-gc
 moon run cmd/moonrv --target wasm -- suite          # riscv-tests: 148/148 passed
 moon run cmd/moonrv --target wasm -- run fib        # fib20=6765 / pid=1 / OK
@@ -126,9 +127,10 @@ A complete, self-contained example lives in [`examples/`](examples).
    ([`docs/riscv-tests-results.txt`](docs/riscv-tests-results.txt)). The `-v-`
    (virtual-memory) variants are out of scope (they exercise the MMU).
 2. **Differential testing** vs `qemu-riscv32` / `qemu-riscv64`. **Done:**
-   `scripts/gen_diff.py` generates three seeded families — RV32IM register,
-   RV32 memory+branch (sp-relative scratch), and RV64IM(+W) register programs —
-   runs them on QEMU for reference exit codes, and emits a frozen 120-case corpus
+   `scripts/gen_diff.py` generates five seeded families — RV32IM register,
+   RV32 memory+branch (sp-relative scratch), RV32 jump/upper-immediate
+   (LUI/AUIPC/JAL/JALR + I-type), RV64IM(+W) register, and RV64 memory+branch —
+   runs them on QEMU for reference exit codes, and emits a frozen 200-case corpus
    (`suite/diff_wbtest.mbt`) replayed by `moon test`. A dedicated CI job
    regenerates the corpus against QEMU on every run, so a semantic divergence
    fails the build.
