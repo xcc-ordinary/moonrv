@@ -22,7 +22,8 @@ MoonBit already has RISC-V **codegen** — `aurasuisui/rvv` (vector backend),
 verify that generated instructions actually execute correctly. `moonrv` fills
 that oracle gap. It is also a teaching simulator for OS / computer-architecture
 courses, and because it is pure MoonBit it runs on `native`, `js`, `wasm` and
-`wasm-gc` — including **a RISC-V playground inside the browser**.
+`wasm-gc` — so it can be embedded in a browser-based RISC-V playground via the
+`js`/`wasm` backends.
 
 External baselines (used as differential oracles, **no code copied**):
 [spike / riscv-isa-sim](https://github.com/riscv-software-src/riscv-isa-sim) (BSD),
