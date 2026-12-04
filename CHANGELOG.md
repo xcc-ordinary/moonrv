@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **Browser playground**: `playground` package (js target) exposes the engine via
+  `globalThis.moonrv_dispatch`; `docs/playground.html` inlines it into a
+  self-contained run / trace / disassemble page (no server). Reproducible via
+  `scripts/gen_playground.py`.
+- **coverage** CLI subcommand: retired-instruction histogram by family over the
+  compliance corpus (22 families exercised).
+- **Differential fuzzing widened to 200 cases** (five families): added RV32
+  jump/upper-immediate and RV64 memory+branch.
+- **matmul** freestanding C demo (RV32 + RV64), checksum cross-checked against
+  QEMU and an independent reference.
+
 ## 0.0.6 — public library API, wider differential fuzzing, cycle CSRs
 
 - **Library API**: new root package `api.mbt` exposing `run / run_hex / trace /

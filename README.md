@@ -23,8 +23,9 @@ MoonBit already has RISC-V **codegen** — `aurasuisui/rvv` (vector backend),
 verify that generated instructions actually execute correctly. `moonrv` fills
 that oracle gap. It is also a teaching simulator for OS / computer-architecture
 courses, and because it is pure MoonBit it runs on `native`, `js`, `wasm` and
-`wasm-gc` — so it can be embedded in a browser-based RISC-V playground via the
-`js`/`wasm` backends.
+`wasm-gc` — and ships a self-contained **browser playground**
+(`docs/playground.html`): the `js`-backend engine inlined into one page that
+runs / traces / disassembles ELFs with no server.
 
 External baselines (used as differential oracles, **no code copied**):
 [spike / riscv-isa-sim](https://github.com/riscv-software-src/riscv-isa-sim) (BSD),
@@ -47,6 +48,18 @@ External baselines (used as differential oracles, **no code copied**):
 **Out of scope (explicit future work, see [`docs/scope.md`](docs/scope.md)):**
 S-mode / Sv32 / Sv39 MMU / page tables / virtio / booting xv6 or Linux
 (full-system simulation); F/D floating point; V vector; GDB stub.
+
+## Browser playground
+
+`docs/playground.html` is a single self-contained page: the `js`-backend engine
+is inlined, with sample ELFs (exit-42, hello, fib, sieve, matmul) and run / trace
+/ disassemble buttons. Open it directly in a browser — no server, no network.
+Rebuild after engine changes:
+
+```bash
+moon build playground --target js
+python3 scripts/gen_playground.py   # re-inlines engine + samples into docs/playground.html
+```
 
 ## Architecture
 
